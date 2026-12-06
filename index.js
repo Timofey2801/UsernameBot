@@ -303,6 +303,7 @@ bot.command('hunt', async (ctx) => {
 
       if (checked >= MAX_CHECKS_PER_HUNT) break;
 
+      let suffixIndex = 0;
       for (const suf of suffixes) {
         if (!activeHunts.has(userId)) {
           huntStopped = true;
@@ -336,9 +337,10 @@ bot.command('hunt', async (ctx) => {
           }
         }
 
-        if (i < suffixes.length - 1) {
+        if (suffixIndex < suffixes.length - 1) {
           await sleep(DELAY_MS);
         }
+        suffixIndex++;
       }
 
       if (checked >= MAX_CHECKS_PER_HUNT) break;
