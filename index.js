@@ -189,3 +189,89 @@ bot.launch()
 
 process.once('SIGINT', () => bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot.stop('SIGTERM'));
+// Команда /hunt — автопоиск редких юзернеймов для продажи
+bot.command('hunt', async (ctx) => {
+  const msg = await ctx.reply(`🔎 Запуск охоты за редкими юзернеймами...`, { parse_mode: 'HTML' });
+
+  const found = [];
+  const tried = new Set();
+  const rareWords = ['admin', 'owner', 'founder', 'ceo', 'crypto', 'bitcoin', 'nft', 'web3', 'ai', 'gpt', 'chatgpt', 'elon', 'musk', 'google'];
+
+  for (const base of rareWords) {
+    if (!tried.has(base)) {
+      tried.add(base);
+      const result = await checkUsername(base);
+      if (result.available) {
+        found.push({ username: base, reason: 'Редкое слово само по себе' });
+      }
+    }
+
+    const suffixes = ['_', '__', 'x', 'xx', 'vip', 'pro', 'io', 'hub', '_x', '_pro', '2024', '2025', 'official', 'real'];
+    for (const suf of suffixes) {
+      const v = base + suf;
+      if (v.length >= 5 && !tried.has(v)) {
+        tried.add(v);
+        const result = await checkUsername(v);
+        if (result.available) {
+          found.push({ username: v, reason: `Суффикс: ${suf}` });
+        }
+      }
+    }
+  }
+
+  await ctx.deleteMessage(msg.message_id).catch(() => {});
+
+  let replyText = `🎯 <b>Результаты охоты:</b>\n\n`;
+
+  if (found.length > 0) {
+    replyText += `✅ Найдено свободных: <b>${found.length}</b>\n\n`;
+    found.forEach(item => {
+      replyText += `• <code>@${item.username}</code> — ${item.reason}\n`;
+    });
+  } else {
+    replyText += `К сожалению, все варианты заняты. Попробуйте другие слова.`;
+  }
+
+  replyText += `\n⚠️ <i>Все проверяется через t.me. Рекомендуется сохранять найденные ники мгновенно.</i>`;
+
+  ctx.reply(replyText, { parse_mode: 'HTML' });
+});
+
+// Быстрая проверка коротких юзернеймов
+bot.command('quick', async (ctx) => {
+  const msg = await ctx.reply(`⚡ Быстрая охот коротких юзернеймов...`, { parse_mode: 'HTML' });
+
+  const found = [];
+  const tried = new Set();
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const prefixes = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'];
+
+  for (const letter of prefixes.slice(0, 5)) {
+    const suffixes = ['_', '__', 'x', '2024', 'pro', 'io', 'vip'];
+    for (const suf of suffixes) {
+      const v = letter + suf + 'user';
+      if (v.length >= 5 && !tried.has(v)) {
+        tried.add(v);
+        const result = await checkUsername(v);
+        if (result.available) {
+          found.push({ username: v, reason: `Быстрый вариант` });
+        }
+      }
+    }
+  }
+
+  await ctx.deleteMessage(msg.message_id).catch(() => {});
+
+  let replyText = `⚡ <b>Быстрая выдача:</b>\n\n`;
+
+  if (found.length > 0) {
+    replyText += `✅ Найдено: <b>${found.length}</b>\n\n`;
+    found.forEach(item => {
+      replyText += `• <code>@${item.username}</code>\n`;
+    });
+  } else {
+    replyText += `Короткие ники заняты. Пробуйте /hunt`;
+  }
+
+  ctx.reply(replyText, { parse_mode: 'HTML' });
+});
